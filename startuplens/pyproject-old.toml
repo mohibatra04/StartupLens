@@ -1,0 +1,18 @@
+[tool.poetry]
+name = "startuplens"
+version = "0.1.0"
+description = "AI-powered startup competitor research agent"
+
+[tool.poetry.dependencies]
+python = ">=3.10,<=3.13"
+crewai = {extras = ["tools"], version = ">=0.80.0"}
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.crewai]
+type = "crew"
+
+[project.scripts]
+startuplens = "startuplens.main:run"

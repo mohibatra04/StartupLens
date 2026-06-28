@@ -1,0 +1,174 @@
+interpret_idea:
+  description: >
+    You are the first agent in the pipeline. Your job is to deeply analyze the
+    following startup idea and extract structured research parameters that will
+    guide every subsequent agent in the pipeline.
+
+    Startup Idea: {idea}
+
+    Your analysis must cover:
+    1. Industry Category — what sector does this belong to (e.g. EdTech, FinTech, B2B SaaS)?
+    2. Target Audience — who are the primary and secondary users? Be specific (e.g. "early-stage founders with < 10 employees", not just "startups").
+    3. Core Value Proposition — what specific problem does this solve and why would someone pay for it?
+    4. Competitor Search Keywords — generate 8-12 highly specific search keywords and phrases that would surface real competitors on Google, Product Hunt, G2, and app stores.
+    5. Competitor Profile Criteria — define what makes a company a direct vs indirect competitor for this idea.
+
+    Be precise. Your output directly determines the quality of everything that follows.
+  expected_output: >
+    A structured research brief containing:
+    - Industry Category (1-2 sentences)
+    - Primary Target Audience (specific, detailed)
+    - Secondary Target Audience (if applicable)
+    - Core Value Proposition (2-3 sentences)
+    - 8-12 Search Keywords (listed)
+    - Competitor Profile Criteria (what counts as direct vs indirect competition)
+  agent: idea_interpreter
+
+scout_competitors:
+  description: >
+    Using the research brief from the Idea Interpreter, conduct exhaustive web
+    research to identify 5-10 real, active competitors for this startup idea.
+
+    Your research must:
+    1. Use the provided search keywords to search Google, Product Hunt, G2, Capterra, and app stores.
+    2. Cover both DIRECT competitors (same problem, same audience) and INDIRECT competitors (same problem, different approach or audience).
+    3. Verify that each competitor is real, active, and publicly accessible — no dead startups or vague references.
+    4. For each competitor, capture: company name, website URL, one-line description, founding year if available, and whether they are direct or indirect competition.
+    5. Rank competitors by relevance to the startup idea.
+
+    Do not fabricate companies. Only include competitors you can verify exist via web search.
+  expected_output: >
+    A ranked list of 5-10 verified competitors, each with:
+    - Company Name
+    - Website URL
+    - One-line description of what they do
+    - Competition type (Direct / Indirect)
+    - Why they are relevant to this startup idea
+  agent: competitor_scout
+
+analyze_features:
+  description: >
+    Using the competitor list from the previous agent, conduct a deep-dive feature
+    analysis of each competitor by visiting their public-facing website, pricing page,
+    and product documentation.
+
+    For each competitor, extract:
+    1. Core Features — what does the product actually do? List all major features.
+    2. Pricing Model — free, freemium, subscription, one-time? What are the tiers and prices?
+    3. Target Platform — web app, mobile, desktop, API, or combination?
+    4. Key Differentiators — what does this product claim makes it unique?
+    5. Integrations — what tools does it connect with?
+    6. Onboarding — is there a free trial, demo, or self-serve signup?
+
+    Only report what you can directly observe on their public pages. Do not speculate.
+    Compile all findings into a side-by-side comparison matrix.
+  expected_output: >
+    A detailed feature comparison matrix with one row per competitor and columns for:
+    - Core Features
+    - Pricing Model and Tiers
+    - Target Platform
+    - Key Differentiators
+    - Integrations
+    - Onboarding Options
+    Plus a 2-3 sentence summary of each competitor's overall product positioning.
+  agent: feature_analyst
+
+analyze_reviews:
+  description: >
+    Using the competitor list, conduct deep sentiment mining across Google Reviews,
+    Reddit, G2, Capterra, Twitter/X mentions, and app store reviews to understand
+    what real users think about each competitor.
+
+    For each competitor:
+    1. Search for reviews, complaints, praise, and discussions across all available platforms.
+    2. Identify the top 3-5 features users consistently praise.
+    3. Identify the top 3-5 complaints, frustrations, or feature gaps users repeatedly mention.
+    4. Note any recurring feature requests users ask for that the product doesn't have.
+    5. Assess the overall sentiment: Positive, Mixed, or Negative — with a brief justification.
+    6. Flag any dealbreaker complaints that cause users to churn or switch products.
+
+    Focus on patterns, not one-off opinions. A complaint mentioned by 10+ users carries
+    more weight than a single glowing review.
+  expected_output: >
+    A per-competitor sentiment report containing:
+    - Top 3-5 Praised Features (with example quotes or paraphrased user feedback)
+    - Top 3-5 Complaints and Pain Points
+    - Recurring Feature Requests
+    - Overall Sentiment Rating (Positive / Mixed / Negative)
+    - Dealbreaker Issues (if any)
+    - Key Insight: one sentence summarizing what users really want that this product fails to deliver
+  agent: review_analyst
+
+identify_gaps:
+  description: >
+    You now have access to the full feature analysis and sentiment data from all
+    previous agents. Your job is to synthesize this into a prioritized list of
+    market gaps and untapped opportunities.
+
+    Your analysis must:
+    1. Cross-reference competitor weaknesses (from feature analysis) with user complaints (from sentiment analysis) to find validated gaps — problems that are both underserved by products AND actively frustrating users.
+    2. Identify features that are missing across ALL or MOST competitors — universal blind spots in the market.
+    3. Identify audience segments that are underserved or completely ignored by existing competitors.
+    4. Prioritize gaps by: (a) frequency of user complaints, (b) severity of the frustration, and (c) how poorly existing solutions address it.
+    5. For each gap, explain: what the gap is, why it matters, who it affects, and what a solution might look like.
+
+    Think strategically. The best gaps are ones where user pain is high, existing solutions are poor,
+    and no competitor has made it their core focus.
+  expected_output: >
+    A prioritized list of 5-10 validated market gaps, each containing:
+    - Gap Title (short, descriptive)
+    - Description (what is missing and why it matters)
+    - Affected Users (who experiences this pain most)
+    - Evidence (which competitors fail here and what users say)
+    - Opportunity Score: High / Medium / Low
+    - Suggested Solution Direction (brief, not a full spec)
+  agent: gap_analyst
+
+write_report:
+  description: >
+    You are the final agent in the pipeline. You have access to the complete output
+    of every previous agent: the idea analysis, competitor list, feature matrix,
+    sentiment data, and gap analysis. Your job is to synthesize everything into a
+    single, comprehensive, founder-ready startup intelligence report.
+
+    The report must contain the following sections:
+
+    1. EXECUTIVE SUMMARY
+       A concise overview of the startup idea, the competitive landscape, and the
+       top 3 opportunities identified. Written for a founder who has 2 minutes to read.
+
+    2. COMPETITOR LANDSCAPE
+       A narrative overview of who the key players are, how the market is segmented,
+       and how competitors position themselves. Include the verified competitor list
+       with URLs and descriptions.
+
+    3. FEATURE COMPARISON MATRIX
+       A clean, structured table comparing all competitors across core features,
+       pricing, platform, and differentiators.
+
+    4. USER SENTIMENT ANALYSIS
+       A synthesis of what real users love and hate about existing solutions.
+       Highlight the most common pain points and unmet needs across the market.
+
+    5. MARKET GAPS AND OPPORTUNITIES
+       Present the prioritized gap list in a clear, compelling format. For each gap,
+       explain the evidence and why it represents a real opportunity.
+
+    6. BUILD RECOMMENDATIONS
+       Based on the gaps and sentiment data, provide specific, actionable recommendations
+       on what features to build first, what audience to target, how to differentiate,
+       and what to avoid building (because competitors already do it well).
+
+    Write in a clear, confident, founder-friendly tone. Every claim must be backed
+    by evidence from the research. No fluff, no filler — only insights that help
+    a founder make better decisions.
+  expected_output: >
+    A comprehensive, well-structured startup intelligence report in Markdown format with:
+    - Executive Summary
+    - Competitor Landscape (with URLs)
+    - Feature Comparison Matrix (table format)
+    - User Sentiment Analysis
+    - Market Gaps and Opportunities (prioritized)
+    - Build Recommendations (specific and actionable)
+    Total length: 1500-3000 words. Professional tone. Evidence-based throughout.
+  agent: report_writer
